@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music Quiz</title>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--text:#1c1b1f;--muted:#6f6a63;--accent:#e4572e;--ok:#2e9e5b;--bad:#d64045;--line:#e2ddd5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--card:#242229;--text:#f3f0ea;--muted:#9d97a0;--line:#37343c;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-weight:600;border-bottom:1px solid var(--line)}
+.score{background:var(--accent);color:#fff;padding:6px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
+main{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;max-width:520px;width:100%;margin:0 auto}
+h1{font-size:30px;margin:8px 0 0}h2{font-size:15px;color:var(--muted);margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+p{color:var(--muted);line-height:1.45;margin:0}
+.opt{width:100%;text-align:left;font-size:18px;padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font-family:inherit}
+.opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.year{text-align:center;font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:40px;accent-color:var(--accent)}
+.rng{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:-6px}
+.btn{width:100%;padding:18px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:19px;font-weight:700;font-family:inherit}
+.btn:disabled{opacity:.4}
+input[type=text]{width:100%;padding:16px;font-size:18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font-family:inherit}
+.card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line)}
+.pts{display:flex;justify-content:space-between;font-size:18px}.pts b{font-variant-numeric:tabular-nums}
+.big{font-size:72px;font-weight:800;text-align:center;color:var(--accent)}
+footer{padding:12px 18px;background:var(--bg);border-top:1px solid var(--line);max-width:520px;width:100%;margin:0 auto}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><span id="prog">Music Quiz</span><span class="score" id="score">0 pts</span></header>
+<main id="main"></main>
+<footer id="foot" class="hide"><button class="btn" id="go"></button></footer>
+
+<script>
+/* ============ ADD YOUR SONGS HERE ============
+   One line per song. Copy a line, edit it, done.
+   title: shown only after answering   artist: the correct artist
+   year:  release year (1950–2025)     wrong: three wrong artist options
+   Options are shuffled automatically. Songs play in the order listed. */
+const SONGS = [
+ {title:"The Sound of Silence", artist:"Simon & Garfunkel", year:1964, wrong:["Kings of Convenience","The Everly Brothers","Crosby, Stills & Nash"]},
+ {title:"Hey Jude", artist:"The Beatles", year:1968, wrong:["The Rolling Stones","The Kinks","The Who"]},
+ {title:"Respect", artist:"Aretha Franklin", year:1967, wrong:["Diana Ross","Tina Turner","Dionne Warwick"]},
+ {title:"Bohemian Rhapsody", artist:"Queen", year:1975, wrong:["Led Zeppelin","Pink Floyd","Genesis"]},
+ {title:"Dancing Queen", artist:"ABBA", year:1976, wrong:["Boney M.","Bee Gees","Fleetwood Mac"]},
+ {title:"Stayin’ Alive", artist:"Bee Gees", year:1977, wrong:["Earth, Wind & Fire","Chic","KC and the Sunshine Band"]},
+ {title:"Another Brick in the Wall", artist:"Pink Floyd", year:1979, wrong:["Supertramp","Dire Straits","Genesis"]},
+ {title:"Billie Jean", artist:"Michael Jackson", year:1983, wrong:["Prince","Stevie Wonder","Lionel Richie"]},
+ {title:"Take on Me", artist:"a-ha", year:1985, wrong:["Duran Duran","Depeche Mode","Eurythmics"]},
+ {title:"With or Without You", artist:"U2", year:1987, wrong:["Simple Minds","INXS","R.E.M."]},
+ {title:"Smells Like Teen Spirit", artist:"Nirvana", year:1991, wrong:["Pearl Jam","Soundgarden","Foo Fighters"]},
+ {title:"Wonderwall", artist:"Oasis", year:1995, wrong:["Blur","Pulp","The Verve"]},
+ {title:"…Baby One More Time", artist:"Britney Spears", year:1998, wrong:["Christina Aguilera","Mandy Moore","Jessica Simpson"]},
+ {title:"Crazy in Love", artist:"Beyoncé", year:2003, wrong:["Rihanna","Alicia Keys","Mary J. Blige"]},
+ {title:"Mr. Brightside", artist:"The Killers", year:2003, wrong:["Kings of Leon","The Strokes","Interpol"]},
+ {title:"Umbrella", artist:"Rihanna", year:2007, wrong:["Kelly Clarkson","Pink","Nelly Furtado"]},
+ {title:"Rolling in the Deep", artist:"Adele", year:2010, wrong:["Duffy","Amy Winehouse","Florence + The Machine"]},
+ {title:"Happy", artist:"Pharrell Williams", year:2013, wrong:["Bruno Mars","Justin Timberlake","Mark Ronson"]},
+ {title:"Shape of You", artist:"Ed Sheeran", year:2017, wrong:["Shawn Mendes","Sam Smith","Charlie Puth"]},
+ {title:"Flowers", artist:"Miley Cyrus", year:2023, wrong:["Dua Lipa","Olivia Rodrigo","Taylor Swift"]}
+];
+const MIN=1950, MAX=2025, ARTIST_PTS=25, YEAR_PTS=25;
+/* ============================================= */
+
+const $=id=>document.getElementById(id), main=$('main'), foot=$('foot'), go=$('go');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let i=0,total=0,name='',sel=null,year=1985,opts=[],log=[];
+
+function setScore(){$('score').textContent=total+' pts'}
+
+function start(){
+  i=0;total=0;log=[];setScore();$('prog').textContent='Music Quiz';
+  main.innerHTML=`<h1>🎵 Music Quiz</h1>
+  <p>${SONGS.length} songs. For each one, pick the artist (${ARTIST_PTS} pts) and guess the release year (up to ${YEAR_PTS} pts, minus 1 per year off).</p>
+  <input type="text" id="nm" placeholder="Your name" maxlength="20" autocomplete="off">`;
+  foot.classList.remove('hide');go.disabled=false;go.textContent='Start';go.onclick=()=>{name=$('nm').value.trim()||'Player';question()};
+}
+
+function question(){
+  const s=SONGS[i];sel=null;year=Math.round((MIN+MAX)/2);
+  opts=shuffle([s.artist,...s.wrong]);
+  $('prog').textContent=`Song ${i+1} of ${SONGS.length}`;
+  main.innerHTML=`<h2>Who’s the artist?</h2>`+
+   opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')+
+   `<h2 style="margin-top:6px">Release year</h2><div class="year" id="yr">${year}</div>
+   <input type="range" id="sl" min="${MIN}" max="${MAX}" value="${year}">
+   <div class="rng"><span>${MIN}</span><span>${MAX}</span></div>`;
+  main.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;main.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));go.disabled=false});
+  $('sl').oninput=e=>{year=+e.target.value;$('yr').textContent=year};
+  go.textContent='Submit answer';go.disabled=true;go.onclick=submit;main.scrollTop=0;
+}
+
+function submit(){
+  const s=SONGS[i],ok=opts[sel]===s.artist,diff=Math.abs(year-s.year);
+  const ap=ok?ARTIST_PTS:0, yp=Math.max(0,YEAR_PTS-diff), gain=ap+yp;
+  total+=gain;setScore();log.push(gain);
+  main.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(opts[k]===s.artist)b.classList.add('right');else if(k===sel)b.classList.add('wrong')});
+  const ys=$('sl');ys.disabled=true;
+  const card=document.createElement('div');card.className='card';
+  card.innerHTML=`<div><b>${s.title}</b> – ${s.artist}</div><div style="color:var(--muted)">Released ${s.year} · you guessed ${year}${diff?` (${diff} off)`:' – spot on!'}</div>
+   <div class="pts" style="margin-top:8px"><span>Artist</span><b>+${ap}</b></div>
+   <div class="pts"><span>Year</span><b>+${yp}</b></div>
+   <div class="pts" style="border-top:1px solid var(--line);padding-top:6px"><span><b>This song</b></span><b>+${gain}</b></div>`;
+  main.appendChild(card);card.scrollIntoView({behavior:'smooth',block:'end'});
+  const last=i===SONGS.length-1;
+  go.textContent=last?'See final score':'Next song';
+  go.onclick=()=>{if(last)finish();else{i++;question()}};
+}
+
+function finish(){
+  $('prog').textContent='Finished';
+  main.innerHTML=`<h2>${name}, your final score</h2><div class="big">${total}</div>
+  <p style="text-align:center">out of ${SONGS.length*(ARTIST_PTS+YEAR_PTS)} possible points</p>
+  <div class="card">${log.map((g,k)=>`<div class="pts"><span>${k+1}. ${SONGS[k].title}</span><b>${g}</b></div>`).join('')}</div>
+  <p style="text-align:center">Compare scores with the others to find the winner!</p>`;
+  go.textContent='Play again';go.onclick=start;
+}
+start();
+</script>
+</body>
+</html>
