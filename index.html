@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Music Quiz</title>
+<title>Christmas Music Quiz</title>
 <style>
 :root{--bg:#f4f1ec;--card:#fff;--text:#1c1b1f;--muted:#6f6a63;--accent:#e4572e;--ok:#2e9e5b;--bad:#d64045;--line:#e2ddd5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--card:#242229;--text:#f3f0ea;--muted:#9d97a0;--line:#37343c;color-scheme:dark}}
@@ -33,7 +33,7 @@ footer{padding:12px 18px;background:var(--bg);border-top:1px solid var(--line);m
 </style>
 </head>
 <body>
-<header><span id="prog">Music Quiz</span><span class="score" id="score">0 pts</span></header>
+<header><span id="prog">Christmas Quiz</span><span class="score" id="score">0 pts</span></header>
 <main id="main"></main>
 <footer id="foot" class="hide"><button class="btn" id="go"></button></footer>
 
@@ -44,26 +44,23 @@ footer{padding:12px 18px;background:var(--bg);border-top:1px solid var(--line);m
    year:  release year (1950–2025)     wrong: three wrong artist options
    Options are shuffled automatically. Songs play in the order listed. */
 const SONGS = [
- {title:"The Sound of Silence", artist:"Simon & Garfunkel", year:1964, wrong:["Kings of Convenience","The Everly Brothers","Crosby, Stills & Nash"]},
- {title:"Hey Jude", artist:"The Beatles", year:1968, wrong:["The Rolling Stones","The Kinks","The Who"]},
- {title:"Respect", artist:"Aretha Franklin", year:1967, wrong:["Diana Ross","Tina Turner","Dionne Warwick"]},
- {title:"Bohemian Rhapsody", artist:"Queen", year:1975, wrong:["Led Zeppelin","Pink Floyd","Genesis"]},
- {title:"Dancing Queen", artist:"ABBA", year:1976, wrong:["Boney M.","Bee Gees","Fleetwood Mac"]},
- {title:"Stayin’ Alive", artist:"Bee Gees", year:1977, wrong:["Earth, Wind & Fire","Chic","KC and the Sunshine Band"]},
- {title:"Another Brick in the Wall", artist:"Pink Floyd", year:1979, wrong:["Supertramp","Dire Straits","Genesis"]},
- {title:"Billie Jean", artist:"Michael Jackson", year:1983, wrong:["Prince","Stevie Wonder","Lionel Richie"]},
- {title:"Take on Me", artist:"a-ha", year:1985, wrong:["Duran Duran","Depeche Mode","Eurythmics"]},
- {title:"With or Without You", artist:"U2", year:1987, wrong:["Simple Minds","INXS","R.E.M."]},
- {title:"Smells Like Teen Spirit", artist:"Nirvana", year:1991, wrong:["Pearl Jam","Soundgarden","Foo Fighters"]},
- {title:"Wonderwall", artist:"Oasis", year:1995, wrong:["Blur","Pulp","The Verve"]},
- {title:"…Baby One More Time", artist:"Britney Spears", year:1998, wrong:["Christina Aguilera","Mandy Moore","Jessica Simpson"]},
- {title:"Crazy in Love", artist:"Beyoncé", year:2003, wrong:["Rihanna","Alicia Keys","Mary J. Blige"]},
- {title:"Mr. Brightside", artist:"The Killers", year:2003, wrong:["Kings of Leon","The Strokes","Interpol"]},
- {title:"Umbrella", artist:"Rihanna", year:2007, wrong:["Kelly Clarkson","Pink","Nelly Furtado"]},
- {title:"Rolling in the Deep", artist:"Adele", year:2010, wrong:["Duffy","Amy Winehouse","Florence + The Machine"]},
- {title:"Happy", artist:"Pharrell Williams", year:2013, wrong:["Bruno Mars","Justin Timberlake","Mark Ronson"]},
- {title:"Shape of You", artist:"Ed Sheeran", year:2017, wrong:["Shawn Mendes","Sam Smith","Charlie Puth"]},
- {title:"Flowers", artist:"Miley Cyrus", year:2023, wrong:["Dua Lipa","Olivia Rodrigo","Taylor Swift"]}
+ // ---- International (8) ----
+ {title:"Driving Home for Christmas", artist:"Chris Rea", year:1988, wrong:["Dire Straits","Elton John","Phil Collins"]},
+ {title:"All I Want for Christmas Is You", artist:"Mariah Carey", year:1994, wrong:["Whitney Houston","Celine Dion","Kelly Clarkson"]},
+ {title:"Last Christmas", artist:"Wham!", year:1984, wrong:["Culture Club","Duran Duran","Spandau Ballet"]},
+ {title:"Happy Xmas (War Is Over)", artist:"John Lennon & Yoko Ono", year:1971, wrong:["Paul McCartney","George Harrison","Elton John"]},
+ {title:"Rockin’ Around the Christmas Tree", artist:"Brenda Lee", year:1958, wrong:["Connie Francis","Peggy Lee","Dusty Springfield"]},
+ {title:"Fairytale of New York", artist:"The Pogues & Kirsty MacColl", year:1987, wrong:["The Dubliners","The Cranberries","Simple Minds"]},
+ {title:"Do They Know It’s Christmas?", artist:"Band Aid", year:1984, wrong:["USA for Africa","Live Aid All-Stars","Duran Duran"]},
+ {title:"Christmas Time", artist:"Bryan Adams", year:1985, wrong:["Bon Jovi","Rod Stewart","Billy Joel"]},
+ // ---- Norwegian (7) ----
+ {title:"Home for Christmas", artist:"Maria Mena", year:2010, wrong:["Marion Raven","Lene Marlin","Sondre Lerche"]},
+ {title:"Stjernesludd", artist:"DumDum Boys", year:1997, wrong:["deLillos","Raga Rockers","Bjørn Eidsvåg"]},
+ {title:"Himmel på jord", artist:"Kurt Nilsen & Kringkastingsorkestret", year:2010, wrong:["Espen Lind","Jan Eggum","Morten Abel"]},
+ {title:"Home to You (This Christmas)", artist:"Sigrid", year:2021, wrong:["Aurora","Astrid S","Dagny"]},
+ {title:"En stjerne skinner i natt", artist:"Oslo Gospel Choir & Maria Haukaas Mittet", year:2005, wrong:["Sissel Kyrkjebø & Kringkastingsorkestret","Wenche Myhre & Jahn Teigen","Helene Bøksle & Vamp"]},
+ {title:"Nå tennes tusen julelys", artist:"Sissel Kyrkjebø", year:1987, wrong:["Wenche Myhre","Kari Bremnes","Åse Kleveland"]},
+ {title:"Julekveldsvise", artist:"Alf Prøysen", year:1952, wrong:["Jahn Teigen","Lillebjørn Nilsen","Ole Paus"]}
 ];
 const MIN=1950, MAX=2025, ARTIST_PTS=25, YEAR_PTS=25;
 /* ============================================= */
@@ -75,9 +72,9 @@ let i=0,total=0,name='',sel=null,year=1985,opts=[],log=[];
 function setScore(){$('score').textContent=total+' pts'}
 
 function start(){
-  i=0;total=0;log=[];setScore();$('prog').textContent='Music Quiz';
-  main.innerHTML=`<h1>🎵 Music Quiz</h1>
-  <p>${SONGS.length} songs. For each one, pick the artist (${ARTIST_PTS} pts) and guess the release year (up to ${YEAR_PTS} pts, minus 1 per year off).</p>
+  i=0;total=0;log=[];setScore();$('prog').textContent='Christmas Quiz';
+  main.innerHTML=`<h1>🎄 Christmas Quiz</h1>
+  <p>${SONGS.length} Christmas classics (8 international, 7 Norwegian). For each one, pick the artist (${ARTIST_PTS} pts) and guess the release year (up to ${YEAR_PTS} pts, minus 1 per year off).</p>
   <input type="text" id="nm" placeholder="Your name" maxlength="20" autocomplete="off">`;
   foot.classList.remove('hide');go.disabled=false;go.textContent='Start';go.onclick=()=>{name=$('nm').value.trim()||'Player';question()};
 }
